@@ -1,0 +1,19 @@
+{
+  "name": "checkout-relay",
+  "version": "1.0.0",
+  "description": "Single-page checkout form that relays submissions to Telegram.",
+  "private": true,
+  "license": "MIT",
+  "main": "serve.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "node --watch serve.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

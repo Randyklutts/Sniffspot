@@ -2,7 +2,7 @@
  * serve.js — single-page form relay to Telegram
  * Node 18+ (global fetch / FormData / Blob)
  *
- *   npm install
+ *   npm i
  *   TELEGRAM_BOT_TOKEN=123:ABC TELEGRAM_CHAT_ID=123456789 npm start
  *
  * Page:  /  -> single form (public/index.html)

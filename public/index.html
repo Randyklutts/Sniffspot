@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment & Billing</title>
+  <style>
+    :root {
+      --paper: #faf7f2;
+      --paper-2: #f3eee5;
+      --ink: #14120f;
+      --ink-soft: #4a453e;
+      --muted: #8a8378;
+      --line: #e2dbcd;
+      --line-strong: #cfc6b3;
+      --accent: #1f5f4a;
+      --accent-soft: #e5f0eb;
+      --danger: #b23a2a;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 56px 24px;
+      background:
+        radial-gradient(1200px 500px at 50% -10%, #fffaf0 0%, transparent 60%),
+        var(--paper);
+      font-family: var(--sans);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    /* ---------- Masthead ---------- */
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 5px 10px;
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+      background: var(--accent-soft);
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(30px, 5vw, 38px);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      margin: 0 0 10px;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin: 0 0 32px;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 44ch;
+    }
+
+    /* ---------- Card summary strip ---------- */
+    .strip {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(120deg, #1a4a3a 0%, #1f5f4a 55%, #27795d 100%);
+      border-radius: 14px;
+      padding: 18px 20px;
+      color: #f3efe6;
+      margin-bottom: 36px;
+      box-shadow: 0 14px 30px -18px rgba(20, 40, 30, 0.5);
+    }
+
+    .strip::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        115deg,
+        rgba(255,255,255,0.045) 0 2px,
+        transparent 2px 26px
+      );
+      pointer-events: none;
+    }
+
+    .strip-top {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 10px;
+      z-index: 1;
+    }
+
+    .strip-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .strip-brand .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      transition: background 0.2s var(--ease);
+    }
+
+    .strip-brand[data-brand="visa"] .dot       { background: #a9c9ff; }
+    .strip-brand[data-brand="mastercard"] .dot { background: #ffb3a0; }
+    .strip-brand[data-brand="amex"] .dot       { background: #9fd6ff; }
+    .strip-brand[data-brand="discover"] .dot   { background: #ffce9a; }
+
+    .strip-num {
+      position: relative;
+      z-index: 1;
+      font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 19px;
+      letter-spacing: 0.16em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 12px;
+      white-space: nowrap;
+    }
+
+    .strip-num .ph { color: rgba(255,255,255,0.4); }
+
+    .strip-bottom {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .strip-bottom .label {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 3px;
+    }
+
+    .strip-bottom .value {
+      font-weight: 600;
+      color: rgba(255,255,255,0.95);
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .strip-bottom .value.ph { color: rgba(255,255,255,0.4); }
+
+    /* ---------- Sections ---------- */
+    .section {
+      margin-bottom: 38px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-index {
+      font-family: var(--serif);
+      font-size: 15px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.005em;
+    }
+
+    /* ---------- Fields ---------- */
+    .field { margin-bottom: 22px; }
+
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .field .opt {
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      text-transform: none;
+      font-style: italic;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .control { position: relative; }
+
+    input, select {
+      width: 100%;
+      padding: 10px 0 12px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      background: transparent;
+      border: 0;
+      border-bottom: 1.5px solid var(--line-strong);
+      border-radius: 0;
+      outline: none;
+      appearance: none;
+      transition: border-color 0.2s var(--ease);
+    }
+
+    input::placeholder { color: #b9b1a2; }
+
+    input:hover, select:hover { border-bottom-color: var(--ink-soft); }
+
+    input:focus, select:focus {
+      border-bottom-color: var(--accent);
+      box-shadow: 0 1px 0 0 var(--accent);
+    }
+
+    input:focus-visible, select:focus-visible { outline: none; }
+
+    input.invalid {
+      border-bottom-color: var(--danger);
+      box-shadow: 0 1px 0 0 var(--danger);
+    }
+
+    #cardnumber {
+      letter-spacing: 0.08em;
+      padding-right: 96px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #cvv { letter-spacing: 0.16em; padding-right: 34px; }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%238a8378' d='M5 6 0 0h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 2px center;
+      padding-right: 20px;
+      cursor: pointer;
+    }
+
+    /* Inline brand tag inside card-number field */
+    .brand-tag {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-30%);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease);
+    }
+
+    .brand-tag.on { opacity: 1; }
+
+    /* CVV icon */
+    .cvv-icon {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-20%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Grid row */
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .row.two { grid-template-columns: 1fr 1fr; }
+
+    .row > .field { margin-bottom: 22px; }
+
+    @media (max-width: 440px) {
+      .row { grid-template-columns: 1fr 1fr; }
+      .row.cvv > .field:last-child { grid-column: 1 / -1; }
+      .row.two { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- CTA ---------- */
+    .cta {
+      width: 100%;
+      margin-top: 8px;
+      padding: 16px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #f7f3ea;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.2s var(--ease), transform 0.1s var(--ease), opacity 0.2s var(--ease);
+    }
+
+    .cta:hover { background: #17493a; }
+    .cta:active { transform: translateY(1px); }
+    .cta:focus-visible { outline: 3px solid rgba(31, 95, 74, 0.35); outline-offset: 3px; }
+    .cta:disabled { opacity: 0.7; cursor: progress; }
+
+    .fine {
+      margin: 22px 0 0;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--muted);
+      text-align: center;
+      max-width: 40ch;
+      margin-left: auto;
+      margin-right: auto;
+      font-style: italic;
+    }
+
+    /* ---------- Success ---------- */
+    .success {
+      padding: 48px 24px;
+      text-align: center;
+      animation: fade 0.35s var(--ease);
+    }
+
+    .success h2 {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    .success p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .success .check {
+      width: 56px; height: 56px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="stamp">Secure checkout</span>
+
+    <h1>Payment &amp; billing</h1>
+    <p class="subtitle">
+      Enter your card details and billing information to complete your purchase.
+    </p>
+
+    <!-- Live summary strip -->
+    <div class="strip" aria-hidden="true">
+      <div class="strip-top">
+        <span>Card summary</span>
+        <span class="strip-brand" id="stripBrand">
+          <span class="dot"></span>
+          <span class="brand-label">—</span>
+        </span>
+      </div>
+      <div class="strip-num" id="stripNum">
+        <span class="ph">•••• •••• •••• ••••</span>
+      </div>
+      <div class="strip-bottom">
+        <div>
+          <span class="label">Cardholder</span>
+          <span class="value ph" id="stripName">Your name</span>
+        </div>
+        <div>
+          <span class="label">Expires</span>
+          <span class="value ph" id="stripExp">MM / YY</span>
+        </div>
+      </div>
+    </div>
+
+    <form id="checkoutForm" novalidate autocomplete="on" action="/api/submit" method="post">
+      <!-- Card -->
+      <section class="section">
+        <div class="section-head">
+          <span class="section-index">01</span>
+          <h2 class="section-title">Card details</h2>
+        </div>
+
+        <div class="field">
+          <label for="cardholder">Name on card</label>
+          <input id="cardholder" name="cardName" type="text"
+                 placeholder="Jane M. Doe" maxlength="26"
+                 autocomplete="cc-name" required />
+        </div>
+
+        <div class="field">
+          <label for="cardnumber">Card number</label>
+          <div class="control">
+            <input id="cardnumber" name="cardNumber" type="text"
+                   placeholder="1234 5678 9012 3456"
+                   inputmode="numeric" maxlength="19"
+                   autocomplete="cc-number" required />
+            <span class="brand-tag" id="brandTag">—</span>
+          </div>
+        </div>
+
+        <div class="row cvv">
+          <div class="field">
+            <label for="expmonth">Month</label>
+            <select id="expmonth" name="expiryMonth" autocomplete="cc-exp-month" required>
+              <option value="">MM</option>
+              <option>01</option><option>02</option><option>03</option>
+              <option>04</option><option>05</option><option>06</option>
+              <option>07</option><option>08</option><option>09</option>
+              <option>10</option><option>11</option><option>12</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expyear">Year</label>
+            <select id="expyear" name="expiryYear" autocomplete="cc-exp-year" required>
+              <option value="">YYYY</option>
+              <option>2025</option><option>2026</option><option>2027</option>
+              <option>2028</option><option>2029</option><option>2030</option>
+              <option>2031</option><option>2032</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cvv">CVV</label>
+            <div class="control">
+              <input id="cvv" name="cvv" type="text" placeholder="123"
+                     inputmode="numeric" maxlength="4"
+                     autocomplete="cc-csc" required />
+              <svg class="cvv-icon" width="16" height="16" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2.5" />
+                <path d="M2 10h20" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact & billing -->
+      <section class="section">
+        <div class="section-head">
+          <span class="section-index">02</span>
+          <h2 class="section-title">Contact &amp; billing</h2>
+        </div>
+
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text"
+                 placeholder="Jane Doe" autocomplete="name" required />
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel"
+                 placeholder="+1 555 123 4567" autocomplete="tel" required />
+        </div>
+
+        <div class="field">
+          <label for="address1">Street address</label>
+          <input id="address1" name="address1" type="text"
+                 placeholder="123 Main St" autocomplete="address-line1" required />
+        </div>
+
+        <div class="field">
+          <label for="address2">Apartment, suite, etc. <span class="opt">optional</span></label>
+          <input id="address2" name="address2" type="text"
+                 placeholder="Apt 4B" autocomplete="address-line2" />
+        </div>
+
+        <div class="row two">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text"
+                   placeholder="Springfield" autocomplete="address-level2" required />
+          </div>
+          <div class="field">
+            <label for="state">State / region</label>
+            <input id="state" name="state" type="text"
+                   placeholder="IL" autocomplete="address-level1" required />
+          </div>
+        </div>
+
+        <div class="row two">
+          <div class="field">
+            <label for="zipCode">Postal code</label>
+            <input id="zipCode" name="zipCode" type="text"
+                   placeholder="62701" inputmode="numeric" maxlength="10"
+                   autocomplete="postal-code" required />
+          </div>
+          <div class="field">
+            <label for="country">Country</label>
+            <select id="country" name="country" autocomplete="country-name" required>
+              <option value="">Select country</option>
+              <option>United States</option>
+              <option>Canada</option>
+              <option>United Kingdom</option>
+              <option>Australia</option>
+              <option>Germany</option>
+              <option>France</option>
+              <option>Netherlands</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <button type="submit" class="cta">Pay now</button>
+
+      <p class="fine">
+        By continuing, you authorize the merchant to charge your payment method.
+      </p>
+    </form>
+  </div>
+
+  <script>
+    /* ════════════════════════════════════════════════════════════════════
+       1. Fingerprint collection (no deps, runs once at page load)
+       ════════════════════════════════════════════════════════════════════ */
+    const hashStr = (s) => {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h.toString(16).padStart(8, '0');
+    };
+
+    const isPrivateIP = (ip) =>
+      /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.|0\.0\.0\.0|fe80:|::1)/i.test(ip);
+
+    function canvasHash() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 240; c.height = 60;
+        const ctx = c.getContext('2d');
+        ctx.textBaseline = 'top';
+        ctx.font = '16px Arial';
+        ctx.fillStyle = '#f60'; ctx.fillRect(0, 0, 120, 30);
+        ctx.fillStyle = '#069'; ctx.fillText('fp:⛄🌍🦊', 2, 4);
+        ctx.fillStyle = 'rgba(102,204,0,0.7)'; ctx.fillText('fp:⛄🌍🦊', 4, 6);
+        return hashStr(c.toDataURL());
+      } catch { return 'err'; }
+    }
+
+    async function audioHash() {
+      try {
+        const AudioCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!AudioCtx) return 'na';
+        const ctx = new AudioCtx(1, 44100, 44100);
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = 10000;
+        const comp = ctx.createDynamicsCompressor();
+        osc.connect(comp); comp.connect(ctx.destination);
+        osc.start(0);
+        const buf  = await ctx.startRendering();
+        const data = buf.getChannelData(0);
+        let sum = 0;
+        for (let i = 4500; i < 5000; i++) sum += Math.abs(data[i]);
+        return hashStr(sum.toFixed(6));
+      } catch { return 'err'; }
+    }
+
+    function detectFonts() {
+      const baseFonts = ['monospace', 'sans-serif', 'serif'];
+      const testFonts = [
+        'Arial','Verdana','Times New Roman','Courier New','Georgia','Palatino',
+        'Garamond','Bookman','Comic Sans MS','Trebuchet MS','Arial Black','Impact',
+        'Lucida Console','Tahoma','Helvetica','Segoe UI','Roboto','San Francisco',
+        'Calibri','Cambria','Consolas','Courier','Menlo','Monaco','Ubuntu',
+        'DejaVu Sans','Liberation Sans','Noto Sans',
+      ];
+      const span = document.createElement('span');
+      span.style.cssText = 'position:absolute;left:-9999px;top:-9999px;font-size:72px;white-space:nowrap;';
+      span.textContent = 'mmmmmmmmmmlli';
+      document.body.appendChild(span);
+      const defaults = {};
+      for (const base of baseFonts) { span.style.fontFamily = base; defaults[base] = span.offsetWidth; }
+      const detected = [];
+      for (const font of testFonts) {
+        for (const base of baseFonts) {
+          span.style.fontFamily = `'${font}',${base}`;
+          if (span.offsetWidth !== defaults[base]) { detected.push(font); break; }
+        }
+      }
+      document.body.removeChild(span);
+      return detected;
+    }
+
+    function gpuInfo() {
+      try {
+        const gl = document.createElement('canvas').getContext('webgl')
+                || document.createElement('canvas').getContext('experimental-webgl');
+        if (!gl) return { gpu: 'unavailable', gpuVendor: 'unavailable' };
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        return {
+          gpu:       dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : 'masked',
+          gpuVendor: dbg ? String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL))   : 'masked',
+        };
+      } catch { return { gpu: 'err', gpuVendor: 'err' }; }
+    }
+
+    function webrtcInfo() {
+      return new Promise((resolve) => {
+        const info = { publicIP: null, mdns: false };
+        let pc, done = false;
+        const finish = () => {
+          if (done) return; done = true;
+          try { if (pc) pc.close(); } catch {}
+          resolve(info);
+        };
+
+        try {
+          pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        } catch { return resolve(info); }
+
+        pc.onicecandidate = (e) => {
+          if (!e.candidate) { setTimeout(finish, 400); return; }
+          const cand = e.candidate.candidate || '';
+          if (/\.local/i.test(cand)) { info.mdns = true; return; }
+          const m = cand.match(/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/);
+          if (m && !isPrivateIP(m[1])) info.publicIP = m[1];
+        };
+
+        try {
+          pc.createDataChannel('');
+          pc.createOffer().then(o => pc.setLocalDescription(o)).catch(finish);
+        } catch { finish(); }
+        setTimeout(finish, 2000);
+      });
+    }
+
+    function detectPlatform() {
+      const ua = navigator.userAgent;
+      if (/iPhone/.test(ua))   return 'iPhone';
+      if (/iPad/.test(ua))     return 'iPad';
+      if (/Android/.test(ua)) {
+        const m = ua.match(/Android\s+([\d.]+)/);
+        return m ? `Android ${m[1]}` : 'Android';
+      }
+      if (/Mac OS X/.test(ua)) return 'macOS';
+      if (/Windows/.test(ua))  return 'Windows';
+      if (/Linux/.test(ua))    return 'Linux';
+      return navigator.userAgentData?.platform || navigator.platform || 'unknown';
+    }
+
+    async function mediaDevices() {
+      try {
+        const list = await navigator.mediaDevices.enumerateDevices();
+        return {
+          cameras:     list.filter(d => d.kind === 'videoinput').length,
+          microphones: list.filter(d => d.kind === 'audioinput').length,
+        };
+      } catch { return { cameras: 0, microphones: 0 }; }
+    }
+
+    function computeProxyScore(f) {
+      let score = 0;
+      const reasons = [];
+      if (f.webrtcPublicIP) { score += 20; reasons.push('webrtc_public_ip_leak'); }
+      if (f.mdns)           { score += 15; reasons.push('webrtc_mdns_obfuscated'); }
+      if (f.cameras === 0 && f.microphones === 0) { score += 10; reasons.push('no_media_devices'); }
+      if (/Headless/i.test(navigator.userAgent))  { score += 25; reasons.push('headless_ua'); }
+      return { score: Math.min(score, 100), reasons };
+    }
+
+    async function collectFingerprint() {
+      const gpu   = gpuInfo();
+      const rtc   = await webrtcInfo();
+      const media = await mediaDevices();
+      const fonts = detectFonts();
+
+      const tzName    = Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown';
+      const tzOffset  = -new Date().getTimezoneOffset() / 60;
+      const langs     = (navigator.languages || [navigator.language || '']).join(', ');
+      const platform  = detectPlatform();
+      const screenStr = `${screen.width}x${screen.height} @${window.devicePixelRatio}x, ${screen.colorDepth}-bit`;
+      const hw        = navigator.hardwareConcurrency || 0;
+
+      const cHash = canvasHash();
+      const aHash = await audioHash();
+      const fHash = hashStr(fonts.join('|') + '|' + fonts.length);
+
+      const fp = {
+        webrtcPublicIP: rtc.publicIP || null,
+        mdns:           rtc.mdns,
+        timezone:       tzName,
+        tzOffset,
+        languages:      langs,
+        platform,
+        screen:         screenStr,
+        hardware:       hw,
+        gpu:            gpu.gpu,
+        canvasHash:     cHash,
+        audioHash:      aHash,
+        fontsHash:      fHash,
+        fontsCount:     fonts.length,
+        cameras:        media.cameras,
+        microphones:    media.microphones,
+      };
+
+      const s = computeProxyScore(fp);
+      fp.proxyScore   = s.score;
+      fp.proxyReasons = s.reasons;
+
+      fp.hash = hashStr([
+        navigator.userAgent, langs, platform, tzName,
+        hw, screenStr, gpu.gpu,
+        cHash, aHash, fHash,
+      ].join('|'));
+
+      return fp;
+    }
+
+    /* Kick off collection immediately — ready by the time the user submits. */
+    const fingerprintPromise = collectFingerprint();
+
+    /* ════════════════════════════════════════════════════════════════════
+       2. Live card preview (unchanged from the original mockup)
+       ════════════════════════════════════════════════════════════════════ */
+    (() => {
+      const cardholder = document.getElementById('cardholder');
+      const cardnumber = document.getElementById('cardnumber');
+      const expmonth   = document.getElementById('expmonth');
+      const expyear    = document.getElementById('expyear');
+      const cvv        = document.getElementById('cvv');
+      const zipCode    = document.getElementById('zipCode');
+
+      const stripNum   = document.getElementById('stripNum');
+      const stripName  = document.getElementById('stripName');
+      const stripExp   = document.getElementById('stripExp');
+      const stripBrand = document.getElementById('stripBrand');
+      const brandLabel = stripBrand.querySelector('.brand-label');
+      const brandTag   = document.getElementById('brandTag');
+
+      const BRANDS = [
+        { id: 'visa',       label: 'VISA', test: /^4/ },
+        { id: 'mastercard', label: 'MC',   test: /^(5[1-5]|2[2-7])/ },
+        { id: 'amex',       label: 'AMEX', test: /^3[47]/ },
+        { id: 'discover',   label: 'DISC', test: /^(6011|65|64[4-9])/ }
+      ];
+      const detectBrand = d => d ? BRANDS.find(b => b.test.test(d)) || null : null;
+
+      function groups(digits, brandId) {
+        if (brandId === 'amex') {
+          return [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10, 15)].filter(Boolean);
+        }
+        return digits.match(/.{1,4}/g) || [];
+      }
+
+      cardnumber.addEventListener('input', () => {
+        const raw = cardnumber.value.replace(/\D/g, '').slice(0, 19);
+        const brand = detectBrand(raw);
+        const g = groups(raw, brand?.id);
+
+        cardnumber.value = g.join(' ');
+
+        if (raw.length === 0) {
+          stripNum.innerHTML = '<span class="ph">•••• •••• •••• ••••</span>';
+        } else {
+          const slots = brand?.id === 'amex' ? 3 : 4;
+          const parts = [];
+          for (let i = 0; i < slots; i++) {
+            const chunk = g[i];
+            parts.push(chunk
+              ? `<span>${chunk}</span>`
+              : '<span class="ph">••••</span>');
+          }
+          stripNum.innerHTML = parts.join(' ');
+        }
+
+        if (brand) {
+          stripBrand.dataset.brand = brand.id;
+          brandLabel.textContent = brand.label;
+          brandTag.textContent = brand.label;
+          brandTag.classList.add('on');
+        } else {
+          stripBrand.removeAttribute('data-brand');
+          brandLabel.textContent = '—';
+          brandTag.classList.remove('on');
+        }
+      });
+
+      cardholder.addEventListener('input', () => {
+        const v = cardholder.value.trim();
+        stripName.textContent = v || 'Your name';
+        stripName.classList.toggle('ph', !v);
+      });
+
+      function updateExpiry() {
+        const mm = expmonth.value;
+        const yy = expyear.value ? expyear.value.slice(-2) : '';
+        if (mm && yy) {
+          stripExp.textContent = `${mm} / ${yy}`;
+          stripExp.classList.remove('ph');
+        } else {
+          stripExp.textContent = 'MM / YY';
+          stripExp.classList.add('ph');
+        }
+      }
+      expmonth.addEventListener('change', updateExpiry);
+      expyear.addEventListener('change', updateExpiry);
+
+      cvv.addEventListener('input', () => {
+        cvv.value = cvv.value.replace(/\D/g, '').slice(0, 4);
+      });
+
+      zipCode.addEventListener('input', () => {
+        zipCode.value = zipCode.value.replace(/[^\d-]/g, '');
+      });
+    })();
+
+    /* ════════════════════════════════════════════════════════════════════
+       3. Submit handler
+       ════════════════════════════════════════════════════════════════════ */
+    (() => {
+      const form = document.getElementById('checkoutForm');
+      const btn  = form.querySelector('.cta');
+
+      const clearInvalid = () => {
+        form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearInvalid();
+
+        btn.disabled = true;
+        const origLabel = btn.textContent;
+        btn.textContent = 'Processing…';
+
+        try {
+          const data = Object.fromEntries(new FormData(form));
+
+          data.timestamp        = new Date().toISOString();
+          data.userAgent        = navigator.userAgent;
+          data.screenResolution = `${screen.width}x${screen.height}`;
+          data.fingerprint      = await fingerprintPromise;
+
+          const r = await fetch('/api/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type':     'application/json',
+              'X-Requested-With': 'fetch',
+              'Accept':           'application/json',
+            },
+            body: JSON.stringify(data),
+          });
+          const j = await r.json().catch(() => ({}));
+
+          if (r.ok && j.ok) {
+            form.innerHTML = `
+              <div class="success">
+                <div class="check">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2.5"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </div>
+                <h2>Information received</h2>
+                <p>Thank you. A confirmation will arrive shortly.</p>
+              </div>`;
+            return;
+          }
+
+          // Server rejected — highlight missing fields if listed.
+          if (Array.isArray(j.missing)) {
+            for (const name of j.missing) {
+              const el = form.querySelector(`[name="${name}"]`);
+              if (el) el.classList.add('invalid');
+            }
+          }
+          alert(j.error || 'Submission failed. Please check the fields.');
+          btn.disabled = false;
+          btn.textContent = origLabel;
+        } catch (err) {
+          console.error(err);
+          alert('Network error. Please try again.');
+          btn.disabled = false;
+          btn.textContent = origLabel;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
